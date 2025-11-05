@@ -1,6 +1,9 @@
 package com.ironsource.adapters.custom.maio
 
 import android.app.Activity
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import com.ironsource.mediationsdk.adunit.adapter.BaseRewardedVideo
 import com.ironsource.mediationsdk.adunit.adapter.listener.RewardedVideoAdListener
 import com.ironsource.mediationsdk.adunit.adapter.utility.AdData
@@ -19,24 +22,23 @@ class MaioCustomRewardedVideo(networkSettings: NetworkSettings) :
 
     private var isReady = false
 
-    private var viewContext: Activity? = null
     private var ad: Rewarded? = null
     private var loadListener: RewardedVideoAdListener? = null
     private var showListener: RewardedVideoAdListener? = null
 
     //region BaseRewardedVideo Methods
-    override fun loadAd(adData: AdData, activity: Activity, listener: RewardedVideoAdListener) {
+    override fun loadAd(adData: AdData, context: Context, listener: RewardedVideoAdListener) {
         val zoneId = adData.getString(paramKeyZoneId)
         if (zoneId == null) {
             listener.onAdLoadFailed(AdapterErrorType.ADAPTER_ERROR_TYPE_INTERNAL, 10601, "Missing parameter: zoneId")
             return
         }
 
-        viewContext = activity
         loadListener = listener
+
         val request = MaioRequest(zoneId, false, "")
-        activity.runOnUiThread {
-            ad = Rewarded.loadAd(request, activity, this)
+        Handler(Looper.getMainLooper()).post {
+            ad = Rewarded.loadAd(request, context, this)
         }
     }
 
@@ -44,19 +46,19 @@ class MaioCustomRewardedVideo(networkSettings: NetworkSettings) :
         return isReady
     }
 
-    override fun showAd(adData: AdData, listener: RewardedVideoAdListener) {
-        if (viewContext == null || ad == null) {
+    override fun showAd(adData: AdData, activity: Activity, listener: RewardedVideoAdListener) {
+        if (ad == null) {
             listener.onAdShowFailed(20200, "Invalid show: Not ready")
             return
         }
 
         showListener = listener
-        viewContext?.let {
-            it.runOnUiThread {
-                ad?.show(it, this)
-            }
+        Handler(Looper.getMainLooper()).post {
+            ad?.show(activity, this)
         }
     }
+
+    override fun destroyAd(adData: AdData) {}
     //endregion
 
     //region Maio Callback Methods
@@ -67,7 +69,6 @@ class MaioCustomRewardedVideo(networkSettings: NetworkSettings) :
 
     override fun opened(rewarded: Rewarded) {
         showListener?.onAdOpened()
-        showListener?.onAdShowSuccess()
     }
 
     override fun closed(rewarded: Rewarded) {

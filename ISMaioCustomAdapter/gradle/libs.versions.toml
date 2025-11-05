@@ -1,8 +1,8 @@
 [versions]
 agp = "8.7.3"
 kotlin = "1.9.24"
-mediationsdk = "8.4.0"
-maioSdk = "2.0.1"
+mediationsdk = "9.0.0"
+maioSdk = "2.0.7"
 playServicesAdsIdentifier = "18.2.0"
 
 [libraries]

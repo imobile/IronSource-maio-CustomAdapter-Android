@@ -1,6 +1,9 @@
 package com.ironsource.adapters.custom.maio
 
 import android.app.Activity
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import com.ironsource.mediationsdk.adunit.adapter.BaseInterstitial
 import com.ironsource.mediationsdk.adunit.adapter.listener.InterstitialAdListener
 import com.ironsource.mediationsdk.adunit.adapter.utility.AdData
@@ -18,25 +21,23 @@ class MaioCustomInterstitial(networkSettings: NetworkSettings?) :
 
     private var isReady = false
 
-    private var viewContext: Activity? = null
     private var ad: Interstitial? = null
     private var loadListener: InterstitialAdListener? = null
     private var showListener: InterstitialAdListener? = null
 
     //region BaseInterstitial Methods
-    override fun loadAd(adData: AdData, activity: Activity, listener: InterstitialAdListener) {
+    override fun loadAd(adData: AdData, context: Context, listener: InterstitialAdListener) {
         val zoneId = adData.getString(paramKeyZoneId)
         if (zoneId == null) {
             listener.onAdLoadFailed(AdapterErrorType.ADAPTER_ERROR_TYPE_INTERNAL, 10601, "Missing parameter: zoneId")
             return
         }
 
-        viewContext = activity
         loadListener = listener
 
         val request = MaioRequest(zoneId, false, "")
-        activity.runOnUiThread {
-            ad = Interstitial.loadAd(request, activity, this)
+        Handler(Looper.getMainLooper()).post {
+            ad = Interstitial.loadAd(request, context, this)
         }
     }
 
@@ -44,20 +45,20 @@ class MaioCustomInterstitial(networkSettings: NetworkSettings?) :
         return isReady
     }
 
-    override fun showAd(adData: AdData, listener: InterstitialAdListener) {
-        if (viewContext == null || ad == null) {
+    override fun showAd(adData: AdData, activity: Activity, listener: InterstitialAdListener) {
+        if (ad == null) {
             listener.onAdShowFailed(20200, "Invalid show: Not ready")
             return
         }
 
         showListener = listener
 
-        viewContext?.let {
-            it.runOnUiThread {
-                ad?.show(it, this)
-            }
+        Handler(Looper.getMainLooper()).post {
+            ad?.show(activity, this)
         }
     }
+
+    override fun destroyAd(adData: AdData) {}
     //endregion
 
     //region Maio Callback Methods
@@ -68,7 +69,6 @@ class MaioCustomInterstitial(networkSettings: NetworkSettings?) :
 
     override fun opened(interstitial: Interstitial) {
         showListener?.onAdOpened()
-        showListener?.onAdShowSuccess()
     }
 
     override fun closed(interstitial: Interstitial) {
