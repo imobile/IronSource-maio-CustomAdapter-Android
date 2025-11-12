@@ -1,7 +1,7 @@
 # IronSourceMaioCustomAdapter
 
-- MaioSDK >= 2.0.1 https://github.com/imobile/MaioSDK-v2-Android
-- IronSourceSDK >= 8.4.0
+- MaioSDK >= 2.0.7 https://github.com/imobile/MaioSDK-v2-Android
+- IronSourceSDK >= 9.0.0
 
 ## IronSource (LevelPlay) Custom network Key
 
@@ -32,16 +32,16 @@
 ### jar 
 
 <pre><code>dependencies {
-    implementation 'com.maio:android-ironsource-customadapter:1.0.0'
-    implementation 'com.ironsource.sdk:mediationsdk:8.4.0'
+    implementation 'com.maio:android-ironsource-customadapter:1.1.0'
+    implementation 'com.ironsource.sdk:mediationsdk:9.0.0'
 }
 </pre></code>
 
 ### aar
 
 <pre><code>dependencies {
-    implementation 'com.maio:android-ironsource-customadapter:1.0.0@aar'
-    implementation 'com.ironsource.sdk:mediationsdk:8.4.0'
+    implementation 'com.maio:android-ironsource-customadapter:1.1.0@aar'
+    implementation 'com.ironsource.sdk:mediationsdk:9.0.0'
 }
 </pre></code>
 
@@ -68,8 +68,8 @@
 - Add these repository to your Project libs.versions.toml:
 
 <pre><code>[versions]
-maioIS = "1.0.0"
-mediationsdk = "8.4.0"
+maioIS = "1.1.0"
+mediationsdk = "9.0.0"
 
 [libraries]
 maio_ironsource = { group = "com.maio", name = "android-ironsource-customadapter", version.ref = "maioIS" }
